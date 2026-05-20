@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SAKUPON — 事業計画</title>
+  <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+  <script src="https://unpkg.com/recharts@2.13.3/umd/Recharts.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.23.2/babel.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;background:#fafaf8;color:#37352f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5}
+    #loading{display:flex;align-items:center;justify-content:center;height:100vh;font-size:13px;color:#9b9a97}
+    .wrap{max-width:1180px;margin:0 auto;padding:32px 28px 80px}
+    .title{font-size:24px;font-weight:700;color:#37352f;letter-spacing:-.5px}
+    .subtitle{font-size:12px;color:#9b9a97;margin-top:2px}
+    hr{border:none;border-top:1px solid #e9e9e7;margin:20px 0}
+    .sh{font-size:10px;font-weight:600;color:#9b9a97;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+
+    /* ── KPI ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:20px}
+    .kpi{background:#fff;border:1px solid #e9e9e7;border-radius:6px;padding:12px 14px}
+    .kpi-l{font-size:10px;color:#9b9a97;letter-spacing:.04em;margin-bottom:3px}
+    .kpi-v{font-size:18px;font-weight:600;color:#37352f;font-variant-numeric:tabular-nums}
+    .kpi-sub{font-size:10px;color:#9b9a97;margin-top:2px}
+    .kpi.lead{background:#1e2939;color:#fff;border-color:#1e2939}
+    .kpi.lead .kpi-l{color:#9aa6b8}
+    .kpi.lead .kpi-v{color:#fff}
+    .kpi.lead .kpi-sub{color:#9aa6b8}
+
+    /* ── Phase ── */
+    .ph-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .ph-card{border:1px solid #e9e9e7;border-radius:6px;padding:12px 14px;background:#fff;border-left-width:3px}
+    .ph-tag{display:inline-block;font-size:9px;font-weight:600;padding:2px 7px;border-radius:3px;margin-bottom:6px;letter-spacing:.04em}
+    .ph-title{font-size:13px;font-weight:600;margin-bottom:2px}
+    .ph-period{font-size:10px;color:#9b9a97;margin-bottom:6px;font-variant-numeric:tabular-nums}
+    .ph-body{font-size:11.5px;color:#6b6b6b;line-height:1.55;margin-bottom:8px}
+    .ph-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+    .ph-metric{background:#f7f6f3;border-radius:3px;padding:5px 7px}
+    .ph-metric-l{font-size:9px;color:#9b9a97;letter-spacing:.04em}
+    .ph-metric-v{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+    .tl{display:flex;gap:1px;height:5px;border-radius:2px;overflow:hidden;margin-top:14px}
+    .tl-seg{flex:1}
+    .tl-dates{display:flex;justify-content:space-between;font-size:9px;color:#c7c6c4;margin-top:3px;font-variant-numeric:tabular-nums}
+    .tl-legend{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+    .tl-leg{display:flex;align-items:center;gap:4px;font-size:10px;color:#9b9a97}
+    .tl-dot{width:7px;height:7px;border-radius:1px}
+
+    /* ── Tabs ── */
+    .tab-bar{position:sticky;top:0;z-index:200;background:#fafaf8;border-bottom:1px solid #e9e9e7;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .tabs{display:flex;flex-wrap:wrap;flex:1;min-width:0}
+    .tab{padding:8px 14px;font-size:12.5px;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;color:#9b9a97;transition:all .15s;margin-bottom:-1px;font-family:inherit}
+    .tab:hover{color:#37352f}
+    .tab.on{color:#37352f;border-bottom-color:#37352f;font-weight:500}
+    /* ── Plan selector ── */
+    .plan-sel{display:flex;gap:4px;padding:6px 0;flex-shrink:0}
+    .plan-btn{padding:4px 11px;border-radius:5px;border:1.5px solid #e9e9e7;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;background:#fff;color:#9b9a97;white-space:nowrap}
+    .plan-btn:hover{border-color:#c7c6c4;color:#37352f}
+    .plan-btn.on-A{background:#f7f6f3;border-color:#c7c6c4;color:#6b6b6b}
+    .plan-btn.on-B{background:#e8f4fb;border-color:#2eaadc;color:#1e6ea6}
+    .plan-btn.on-C{background:#e8f8f1;border-color:#0f9d58;color:#0f7b55}
+
+    /* ── Cards / sections ── */
+    .card{background:#fff;border:1px solid #e9e9e7;border-radius:6px;padding:14px 16px;margin-bottom:12px}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+    /* ── Tables ── */
+    .tbl{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}
+    .tbl th{padding:7px 8px;text-align:right;font-size:10px;font-weight:600;color:#6b6b6b;border-bottom:1.5px solid #e0e0de;white-space:nowrap;letter-spacing:.03em;background:#f7f6f3}
+    .tbl th:first-child{text-align:left}
+    .tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid #f0f0ee;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .tbl td:first-child{text-align:left;font-weight:500}
+    .tbl tr:hover td{background:#fafaf8}
+    .tbl .total td{background:#f0f7ff;font-weight:700;border-bottom:2px solid #1e6ea6}
+    .tbl .ph-row td{font-size:9.5px;font-weight:600;color:#9b9a97;padding:8px 8px 3px;letter-spacing:.06em;border-top:1.5px solid #e9e9e7;text-transform:uppercase;background:#fafaf8}
+
+    /* ── Sliders ── */
+    .sl-wrap{margin-bottom:12px}
+    .sl-row{display:flex;justify-content:space-between;margin-bottom:3px;align-items:baseline}
+    .sl-lbl{font-size:11.5px;color:#6b6b6b}
+    .sl-val{font-size:11.5px;font-weight:500;color:#37352f;font-variant-numeric:tabular-nums}
+    input[type=range]{width:100%;height:3px;border-radius:2px;background:#e9e9e7;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#37352f;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #e9e9e7}
+    input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;border:2px solid #fff;background:#37352f;cursor:pointer;box-shadow:0 0 0 1px #e9e9e7}
+
+    /* ── Notice ── */
+    .notice{padding:8px 12px;border-radius:4px;font-size:11.5px;line-height:1.55;margin-bottom:14px}
+    .notice.blue{background:#e8f4fb;color:#1e6ea6}
+    .notice.amber{background:#fef9ec;color:#9e6c00;border-left:2px solid #f6c000}
+    .notice.gray{background:#f7f6f3;color:#6b6b6b}
+
+    /* ── Scenario ── */
+    .sc-tabs{display:flex;gap:6px;margin-bottom:14px}
+    .sc-btn{flex:1;padding:10px 12px;border:1px solid #e9e9e7;border-radius:6px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+    .sc-btn:hover{background:#fafaf8}
+    .sc-btn.on{border-color:#37352f;background:#37352f;color:#fff}
+    .sc-btn-name{font-size:12px;font-weight:600;margin-bottom:3px}
+    .sc-btn-desc{font-size:10px;opacity:.7}
+    .sc-cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .sc-card{border:1px solid #e9e9e7;border-radius:6px;padding:12px 14px;background:#fff}
+    .sc-card.std{border-top:3px solid #1e6ea6}
+    .sc-card.opt{border-top:3px solid #0f7b55}
+    .sc-card.pes{border-top:3px solid #c0392b}
+    .sc-card-name{font-size:11px;font-weight:600;color:#9b9a97;letter-spacing:.05em;margin-bottom:8px;text-transform:uppercase}
+    .sc-row{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px solid #f0f0ee}
+    .sc-row:last-child{border-bottom:none}
+    .sc-row-l{color:#6b6b6b}
+    .sc-row-v{font-weight:600;font-variant-numeric:tabular-nums}
+
+    /* ── Menu (consult) ── */
+    .menu-item{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid #f0f0ee}
+    .menu-item:last-child{border-bottom:none}
+    .menu-check{width:15px;height:15px;border:1.5px solid #c7c6c4;border-radius:3px;cursor:pointer;accent-color:#37352f;margin-top:2px;flex-shrink:0}
+    .menu-name{font-size:12px;font-weight:500;color:#37352f;margin-bottom:3px}
+    .menu-price{font-size:13px;font-weight:600;color:#37352f;white-space:nowrap;text-align:right}
+    .menu-cost{font-size:10px;color:#9b9a97;text-align:right;white-space:nowrap}
+    .menu-gp{font-size:10px;color:#0f7b55;text-align:right;white-space:nowrap}
+    .menu-disabled .menu-name,.menu-disabled .menu-price{color:#c7c6c4}
+    .cons-total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:#f7f6f3;border-radius:4px;font-size:12px;margin-top:8px;gap:12px}
+    .cons-total-v{font-size:15px;font-weight:700;color:#37352f}
+
+    /* ── Param sub-section ── */
+    .pp-sec{margin-bottom:18px}
+    .pp-sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e9e9e7}
+    .pp-sec-num{width:20px;height:20px;border-radius:50%;background:#37352f;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+    .pp-sec-title{font-size:13px;font-weight:600;color:#37352f}
+    .pp-sec-sub{font-size:11px;color:#9b9a97}
+
+    /* ── Chart card ── */
+    .cc{border:1px solid #e9e9e7;border-radius:6px;padding:14px 16px;margin-bottom:10px;background:#fff}
+    .cc-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+    .cc-title{font-size:13px;font-weight:600}
+    .cc-note{font-size:11px;color:#9b9a97}
+    .legend{display:flex;gap:12px;flex-wrap:wrap}
+    .leg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:#9b9a97}
+    .leg-dot{width:8px;height:8px;border-radius:2px}
+
+    /* ── IR row ── */
+    .ir{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:5px 0;border-bottom:1px solid #f0f0ee}
+    .ir:last-child{border-bottom:none}
+    .ir-k{color:#9b9a97}
+
+    .seg{display:inline-flex;border:1px solid #e9e9e7;border-radius:4px;overflow:hidden;background:#fff}
+    .seg-btn{padding:5px 12px;font-size:11.5px;background:none;border:none;cursor:pointer;color:#9b9a97;font-family:inherit}
+    .seg-btn.on{background:#37352f;color:#fff}
+
+    .ms{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:4px;margin-bottom:2px;cursor:pointer;font-size:12px}
+    .ms:hover{background:#f7f6f3}
+    .ms.on{background:#f0f7ff;color:#1e6ea6}
+
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-thumb{background:#e0e0de;border-radius:2px}
+    .c-blue{color:#1e6ea6}.c-green{color:#0f7b55}.c-red{color:#c0392b}.c-gray{color:#9b9a97}.c-amber{color:#9e6c00}
+  </style>
+</head>
+<body>
+  <div id="loading">読み込み中...</div>
+  <div id="root" style="display:none"></div>
+  <script>window.addEventListener('error',function(e){document.getElementById('loading').textContent='エラー: '+e.message});</script>
+
+  <script type="text/babel" data-presets="react">
+    const {useState,useMemo}=React;
+    const {ComposedChart,BarChart,Bar,Line,Area,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine}=Recharts;
+
+    // ── 定数 ──────────────────────────────────────────────
+    const LLM_TOKEN_YEN=0.0015, USD_JPY=150, STAFF_YEN=3000, POC_USD=50, FTE_HOURS=160;
+    // LLM_TOKEN_YEN: ¥0.0015/token = ¥1.5/1000tokens（GPT-4o相当 @ $0.01/1Ktok × ¥150）
+    const BILLING_DEFAULT=20000;
+    const MONTHS=["2026年05月","2026年06月","2026年07月","2026年08月","2026年09月","2026年10月","2026年11月","2026年12月","2027年01月","2027年02月","2027年03月","2027年04月","2027年05月","2027年06月","2027年07月","2027年08月","2027年09月","2027年10月","2027年11月","2027年12月","2028年01月","2028年02月","2028年03月","2028年04月"];
+
+    // ── 半期定義（FY = 4月〜翌3月 / H1=4-9月, H2=10-翌3月） ──
+    // データは 2026/05 から始まるため FY26 H1 は5ヶ月（4月分なし）
+    // データは 2028/04 で終わるため FY28 H1 は1ヶ月のみ（部分）
+    const SEMESTERS=[
+      {label:"FY26 H1（2026年05月-09月）", short:"FY26 H1", start:0,  end:5,  phase:1, partial:"4月分なし"},
+      {label:"FY26 H2（2026年10月-2027年03月）", short:"FY26 H2", start:5,  end:11, phase:2, partial:null},
+      {label:"FY27 H1（2027年04月-09月）", short:"FY27 H1", start:11, end:17, phase:2, partial:null},
+      {label:"FY27 H2（2027年10月-2028年03月）", short:"FY27 H2", start:17, end:23, phase:3, partial:null},
+      {label:"FY28 H1（2028年04月のみ）", short:"FY28 H1", start:23, end:24, phase:3, partial:"4月のみ"},
+    ];
+    const FYEARS=[
+      {label:"FY26（2026年05月-2027年03月）", short:"FY26", start:0,  end:11, partial:"4月分なし"},
+      {label:"FY27（2027年04月-2028年03月）", short:"FY27", start:11, end:23, partial:null},
+      {label:"FY28（2028年04月のみ）",       short:"FY28", start:23, end:24, partial:"4月のみ"},
+    ];
+
+    // ── コンサルメニュー定義 ───────────────────────────────
+    const DEV_MENU_DEF=[
+      {id:'diag', name:'データ基盤現状診断',       desc:'既存DB・ログ構造の棚卸し、NQL適用可能性評価',     defH:20, minH:8,  maxH:40,  defOn:true },
+      {id:'log',  name:'ログ取得設計・実装',        desc:'イベントスキーマ定義、SDKタグ設計、収集基盤構築', defH:40, minH:20, maxH:80,  defOn:true },
+      {id:'pipe', name:'データパイプライン設計・構築',desc:'ETL/ELT設計、Airflow等のジョブ設計と実装',      defH:60, minH:30, maxH:120, defOn:false},
+      {id:'dwh',  name:'DWH設計・構築',            desc:'スキーマ設計、パーティション設計、初期ロード',     defH:80, minH:40, maxH:160, defOn:false},
+      {id:'api',  name:'API設計・実装',             desc:'データ提供APIのエンドポイント設計と実装',         defH:40, minH:20, maxH:80,  defOn:false},
+      {id:'sem',  name:'セマンティックレイヤー構築', desc:'メトリクス定義、ビジネス辞書整備、NQLチューニング',defH:50, minH:25, maxH:100, defOn:true },
+      {id:'kpi',  name:'KPI設計・ダッシュボード設計',desc:'KPI体系整理、可視化要件定義、レポート設計',       defH:30, minH:15, maxH:60,  defOn:false},
+    ];
+    const OPS_MENU_DEF=[
+      {id:'log_mon',  name:'ログ品質モニタリング',             desc:'欠損・異常値の定期チェック、アラート設定',           defH:8,  minH:4,  maxH:20, defOn:true },
+      {id:'pipe_ops', name:'データパイプライン保守',            desc:'ジョブ監視、障害対応、スキーマ変更追従',             defH:12, minH:6,  maxH:25, defOn:false},
+      {id:'dwh_ops',  name:'DWH運用管理',                     desc:'パフォーマンスチューニング、コスト最適化',           defH:10, minH:5,  maxH:20, defOn:false},
+      {id:'analysis', name:'月次データ分析支援',               desc:'定期アドホック分析、経営レポーティング支援',         defH:20, minH:10, maxH:60,  defOn:true },
+      {id:'sem_upd',  name:'セマンティックレイヤー追加・修正',  desc:'新テーブル対応、メトリクス追加、辞書更新',           defH:10, minH:5,  maxH:20, defOn:true },
+    ];
+
+    // ── PL計算 ────────────────────────────────────────────
+    function buildPL({upc,qpu,tokensPerQuery,base,baseTokens,ovrPerKT,p2pace,p3pace,
+                      consInitPrice,consMrrPrice,consInitCost,consMrrCost,
+                      infraPer,founders,stThr,obH,semH,mtH,onbRate}){
+      const totalQ=upc*qpu;
+      const totalTokens=totalQ*tokensPerQuery;
+      const llmPer=totalTokens*LLM_TOKEN_YEN/10000;
+      const mrrPer=(base+Math.max(0,totalTokens-baseTokens)/1000*ovrPerKT)/10000;
+      const p2=Array(12).fill(0);[0,3,6,9].forEach(q=>{p2[q]=p2pace});
+      const p3s=Array(6).fill(0);[0,3].forEach(q=>{p3s[q]=p3pace});
+      const p3c=Array(6).fill(0);[0,3].forEach(q=>{p3c[q]=1});
+      let sc=0,cc=0,pocSpent=0,headcount=founders;
+      const pocBudget=POC_USD*USD_JPY/10000;
+      return MONTHS.map((m,i)=>{
+        const ph=i<6?1:i<18?2:3;
+        const ns=ph===1?0:ph===2?p2[i-6]:p3s[i-18];
+        const nc=ph===3?p3c[i-18]:0;
+        sc+=ns; cc+=nc;
+        let pocRev=0,pocLlm=0;
+        if(ph===1){const mo=totalTokens*LLM_TOKEN_YEN/10000;pocLlm=Math.min(mo,Math.max(0,pocBudget-pocSpent));pocSpent+=pocLlm;pocRev=pocSpent>=pocBudget?mrrPer:0}
+        const saas  = +(sc*mrrPer).toFixed(2);
+        const initC = +(nc*consInitPrice).toFixed(2);
+        const cons  = +(cc*consMrrPrice).toFixed(2);
+        const above = Math.max(0,sc-stThr);
+        // 納品作業の請求収益（原価はSTAFF_YEN、請求はonbRate）
+        const rOnb  = (ph!==1&&sc>stThr)?+(ns*(obH+semH)*onbRate/10000).toFixed(2):0;
+        const rMnt  = ph===1?0:+(above*mtH*onbRate/10000).toFixed(2);
+        const rev   = +(pocRev+saas+initC+cons+rOnb+rMnt).toFixed(2);
+        const llm   = ph===1?pocLlm:+(sc*llmPer).toFixed(2);
+        const infra = ph===1?0:+(sc*infraPer/10000).toFixed(2);
+        const sMnt  = ph===1?0:+(above*mtH*STAFF_YEN/10000).toFixed(2);
+        const sOnb  = (ph!==1&&sc>stThr)?+(ns*obH*STAFF_YEN/10000).toFixed(2):0;
+        const sSem  = (ph!==1&&sc>stThr)?+(ns*semH*STAFF_YEN/10000).toFixed(2):0;
+        const stCst = +(sMnt+sOnb+sSem).toFixed(2);
+        const clab  = +(nc*consInitCost + cc*consMrrCost).toFixed(2);
+        const vCost = +(llm+infra+stCst+clab).toFixed(2);
+        const opP   = +(rev-vCost).toFixed(2);
+        const perF  = +(opP/founders).toFixed(2);
+        const margin= rev>0?(opP/rev*100):0;
+        const delH  = ph===1?0:above*mtH+(sc>stThr?ns*(obH+semH):0);
+        headcount   = Math.max(headcount, founders+Math.ceil(delH/FTE_HOURS));
+        return{m,ph,ns,nc,sc,cc,pocRev,saas,initC,cons,rOnb,rMnt,rev,llm,infra,sMnt,sOnb,sSem,stCst,clab,vCost,opP,perF,margin,headcount};
+      });
+    }
+
+
+    // ── 集計ヘルパー ──────────────────────────────────────
+    // 任意のレンジ配列で月次データを集計（半期・年度など）
+    function aggregateBy(rows, ranges){
+      return ranges.map(rg=>{
+        const slice=rows.slice(rg.start,rg.end);
+        const sum=slice.reduce((a,r)=>({
+          rev:a.rev+r.rev, saas:a.saas+r.saas, cons:a.cons+r.cons, initC:a.initC+r.initC, pocRev:a.pocRev+r.pocRev,
+          rOnb:a.rOnb+r.rOnb, rMnt:a.rMnt+r.rMnt,
+          llm:a.llm+r.llm, infra:a.infra+r.infra, stCst:a.stCst+r.stCst, clab:a.clab+r.clab, vCost:a.vCost+r.vCost,
+          opP:a.opP+r.opP, ns:a.ns+r.ns, nc:a.nc+r.nc
+        }),{rev:0,saas:0,cons:0,initC:0,pocRev:0,rOnb:0,rMnt:0,llm:0,infra:0,stCst:0,clab:0,vCost:0,opP:0,ns:0,nc:0});
+        const last=slice[slice.length-1];
+        return{...sum, sc:last.sc, cc:last.cc, headcount:last.headcount, perF:sum.opP/(slice.length||1), label:rg.label, short:rg.short, phase:rg.phase, partial:rg.partial, months:slice.length};
+      });
+    }
+    function cumulative(rows){
+      let rev=0,opP=0,vCost=0;
+      return rows.map(r=>{rev+=r.rev;opP+=r.opP;vCost+=r.vCost;return{...r,cumRev:rev,cumOpP:opP,cumVCost:vCost,cumVCostNeg:-vCost}});
+    }
+
+    // ── ヘルパー ──────────────────────────────────────────
+    const r1=v=>Math.round(v*10)/10;
+    const yen=v=>"¥"+Math.round(v).toLocaleString();
+    const yenMan=v=>v===0?"¥0":(v<0?"▲":"")+"¥"+r1(Math.abs(v))+"万";
+    const fmtMon=v=>v>0?"¥"+r1(v)+"万":v<0?"▲¥"+r1(Math.abs(v))+"万":"¥0";
+
+    function Tip({active,payload,label}){
+      if(!active||!payload||!payload.length)return null;
+      return(
+        <div style={{background:"#fff",border:"1px solid #e9e9e7",borderRadius:6,padding:"10px 14px",fontSize:12,boxShadow:"0 4px 12px rgba(0,0,0,.08)"}}>
+          <div style={{fontWeight:600,marginBottom:6}}>{label}</div>
+          {payload.filter(p=>p.value).map((p,i)=>(
+            <div key={i} style={{color:p.color,display:"flex",justifyContent:"space-between",gap:16,padding:"1px 0"}}>
+              <span>{p.name}</span><span style={{fontVariantNumeric:"tabular-nums",fontWeight:600}}>{p.value>0?"+¥"+r1(p.value).toLocaleString()+"万":p.value<0?"▲¥"+r1(Math.abs(p.value)).toLocaleString()+"万":"¥0"}</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    function SR({label,value,min,max,step,onChange,fmt}){
+      return(
+        <div className="sl-wrap">
+          <div className="sl-row"><span className="sl-lbl">{label}</span><span className="sl-val">{fmt(value)}</span></div>
+          <input type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/>
+        </div>
+      );
+    }
+    function IR({l,v,col}){
+      return(<div className="ir"><span className="ir-k">{l}</span><span className={col||""} style={{fontVariantNumeric:"tabular-nums",fontWeight:500}}>{v}</span></div>);
+    }
+    function CC({title,note,legend,h,children}){
+      return(
+        <div className="cc">
+          <div className="cc-hd">
+            <span className="cc-title">{title}</span>
+            <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
+              {legend&&<div className="legend">{legend.map(([c,l])=><div key={l} className="leg-item"><div className="leg-dot" style={{background:c}}/>{l}</div>)}</div>}
+              {note&&<span className="cc-note">{note}</span>}
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={h||180}>{children}</ResponsiveContainer>
+        </div>
+      );
+    }
+
+    // ── コンサルメニュー行 ─────────────────────────────────
+    function MenuItem({item,billingRate,onChange,onToggle}){
+      const price = item.hours * billingRate;
+      const cost  = item.hours * STAFF_YEN;
+      const gp    = ((price-cost)/price*100).toFixed(0);
+      return(
+        <div className={"menu-item"+(item.enabled?"":" menu-disabled")}>
+          <input type="checkbox" className="menu-check" checked={item.enabled} onChange={()=>onToggle(item.id)}/>
+          <div>
+            <div className="menu-name">{item.name}</div>
+            <div style={{fontSize:11,color:"#9b9a97",marginBottom:item.enabled?6:0}}>{item.desc}</div>
+            {item.enabled&&(
+              <div>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:2}}>
+                  <span style={{color:"#9b9a97"}}>{item.hours}h</span>
+                  <span style={{color:"#9b9a97"}}>{item.minH}h 〜 {item.maxH}h</span>
+                </div>
+                <input type="range" min={item.minH} max={item.maxH} step={Math.max(1,Math.floor((item.maxH-item.minH)/20))} value={item.hours}
+                  onChange={e=>onChange(item.id,Number(e.target.value))}/>
+              </div>
+            )}
+          </div>
+          <div style={{minWidth:90}}>
+            {item.enabled?(
+              <>
+                <div className="menu-price">{yen(price)}</div>
+                <div className="menu-cost">原価 {yen(cost)}</div>
+                <div className="menu-gp">粗利 {gp}%</div>
+              </>
+            ):(<div style={{fontSize:11,color:"#c7c6c4",textAlign:"right"}}>未選択</div>)}
+          </div>
+        </div>
+      );
+    }
+
+    // ── シナリオ定義 ──────────────────────────────────────
+    const SCENARIOS={
+      pes:{name:"悲観",   desc:"成長半減・MRR低位", base:20000, tokensPerQuery:1000, baseTokens:60000,  ovrPerKT:2, upc:3, qpu:20, p2pace:1, p3pace:2},
+      std:{name:"標準",   desc:"現在の前提",         base:30000, tokensPerQuery:1000, baseTokens:100000, ovrPerKT:3, upc:5, qpu:20, p2pace:1, p3pace:3},
+      opt:{name:"楽観",   desc:"成長加速・MRR上位", base:50000, tokensPerQuery:2000, baseTokens:200000, ovrPerKT:5, upc:8, qpu:20, p2pace:2, p3pace:5},
+    };
+
+    // ── メイン ────────────────────────────────────────────
+    function App(){
+      const [tab,setTab]=useState("summary");
+      const [scenarioMode,setScMode]=useState("std"); // 適用中シナリオ
+
+      const [base,setBase]=useState(50000),[tokensPerQuery,setTPQ]=useState(2000),[baseTokens,setBT]=useState(200000),[ovrPerKT,setOPKT]=useState(5);
+      const [upc,setUpc]=useState(5),[qpu,setQpu]=useState(20);
+      const [p2pace,setP2]=useState(1),[p3pace,setP3]=useState(3);
+      const [infraPer,setInfra]=useState(10000),[stThr,setStThr]=useState(4),[obH,setObH]=useState(20),[semH,setSemH]=useState(30),[mtH,setMtH]=useState(8),[onbRate,setOnbRate]=useState(10000);
+      const [founders,setF]=useState(4),[target,setTg]=useState(50);
+      const [billingRate,setBR]=useState(BILLING_DEFAULT);
+      const [detailView,setDV]=useState("month"); // month / half
+      const [chartStart,setChartStart]=useState(0);
+      const [chartEnd,setChartEnd]=useState(24);
+      const [summaryPlan,setSP]=useState("A");
+      const [summaryGran,setSG]=useState("year");
+      // プランの違いは成長ペースのみ。料金・利用前提は全プラン共通（主パラメータから参照）
+      const PLAN_DEFAULTS={
+        A:{p2pace:2, p3pace:4},   // 〜27年3月: 2社/Q、〜28年3月: 4社/Q
+        B:{p2pace:4, p3pace:6},   // 〜27年3月: 4社/Q、〜28年3月: 6社/Q
+        C:{p2pace:2, p3pace:15},  // Phase2は抑制、Phase3で一気に加速
+      };
+      const [planParams,setPlanParams]=useState({...PLAN_DEFAULTS});
+      const [expandedPlan,setExpandedPlan]=useState(null);
+      const setPP=(key,field,val)=>setPlanParams(prev=>({...prev,[key]:{...prev[key],[field]:val}}));
+      const resetPlan=key=>setPlanParams(prev=>({...prev,[key]:{...PLAN_DEFAULTS[key]}}));
+
+      const [devMenu,setDevMenu]=useState(DEV_MENU_DEF.map(m=>({...m,hours:m.defH,enabled:m.defOn})));
+      const [opsMenu,setOpsMenu]=useState(OPS_MENU_DEF.map(m=>({...m,hours:m.defH,enabled:m.defOn})));
+
+      const toggleDev=id=>setDevMenu(prev=>prev.map(m=>m.id===id?{...m,enabled:!m.enabled}:m));
+      const changeDev=(id,h)=>setDevMenu(prev=>prev.map(m=>m.id===id?{...m,hours:h}:m));
+      const toggleOps=id=>setOpsMenu(prev=>prev.map(m=>m.id===id?{...m,enabled:!m.enabled}:m));
+      const changeOps=(id,h)=>setOpsMenu(prev=>prev.map(m=>m.id===id?{...m,hours:h}:m));
+
+      const applyScenario=key=>{
+        const s=SCENARIOS[key];
+        setBase(s.base);setTPQ(s.tokensPerQuery);setBT(s.baseTokens);setOPKT(s.ovrPerKT);
+        setUpc(s.upc);setQpu(s.qpu);setP2(s.p2pace);setP3(s.p3pace);setScMode(key);
+      };
+
+      const devEnabled=devMenu.filter(m=>m.enabled);
+      const opsEnabled=opsMenu.filter(m=>m.enabled);
+      const devTotalH  = devEnabled.reduce((s,m)=>s+m.hours,0);
+      const opsTotalH  = opsEnabled.reduce((s,m)=>s+m.hours,0);
+      const consInitPrice = devEnabled.reduce((s,m)=>s+m.hours*billingRate,0)/10000;
+      const consMrrPrice  = opsEnabled.reduce((s,m)=>s+m.hours*billingRate,0)/10000;
+      const consInitCost  = devEnabled.reduce((s,m)=>s+m.hours*STAFF_YEN,0)/10000;
+      const consMrrCost   = opsEnabled.reduce((s,m)=>s+m.hours*STAFF_YEN,0)/10000;
+      const devGP = consInitPrice>0?((consInitPrice-consInitCost)/consInitPrice*100).toFixed(0):0;
+      const opsGP = consMrrPrice>0?((consMrrPrice-consMrrCost)/consMrrPrice*100).toFixed(0):0;
+
+      // 現在の前提でのPL
+      const ROWS=useMemo(()=>buildPL({upc,qpu,tokensPerQuery,base,baseTokens,ovrPerKT,p2pace,p3pace,
+        consInitPrice,consMrrPrice,consInitCost,consMrrCost,
+        infraPer,founders,stThr,obH,semH,mtH,onbRate}),
+        [upc,qpu,tokensPerQuery,base,baseTokens,ovrPerKT,p2pace,p3pace,consInitPrice,consMrrPrice,consInitCost,consMrrCost,infraPer,founders,stThr,obH,semH,mtH,onbRate]);
+
+      // 3プランを並列計算 — 料金・利用前提は共通、成長ペースのみ異なる
+      const PLAN_ROWS=useMemo(()=>{
+        const shared={base,tokensPerQuery,baseTokens,ovrPerKT,upc,qpu,
+                      consInitPrice,consMrrPrice,consInitCost,consMrrCost,infraPer,founders,stThr,obH,semH,mtH,onbRate};
+        return{
+          A:buildPL({...shared,p2pace:planParams.A.p2pace,p3pace:planParams.A.p3pace}),
+          B:buildPL({...shared,p2pace:planParams.B.p2pace,p3pace:planParams.B.p3pace}),
+          C:buildPL({...shared,p2pace:planParams.C.p2pace,p3pace:planParams.C.p3pace}),
+        };
+      },[base,tokensPerQuery,baseTokens,ovrPerKT,upc,qpu,planParams,
+         consInitPrice,consMrrPrice,consInitCost,consMrrCost,infraPer,founders,stThr,obH,semH,mtH,onbRate]);
+
+      // 3シナリオを並列計算（メニュー・コスト系は共通）
+      const scRows=useMemo(()=>{
+        const out={};
+        Object.entries(SCENARIOS).forEach(([k,s])=>{
+          out[k]=buildPL({...s,consInitPrice,consMrrPrice,consInitCost,consMrrCost,infraPer,founders,stThr,obH,semH,mtH,onbRate});
+        });
+        return out;
+      },[consInitPrice,consMrrPrice,consInitCost,consMrrCost,infraPer,founders,stThr,obH,semH,mtH,onbRate]);
+
+      const totalQ=upc*qpu;
+      const totalTokens=totalQ*tokensPerQuery;
+      const llmC=totalTokens*LLM_TOKEN_YEN;
+      const mrr=base+Math.max(0,totalTokens-baseTokens)/1000*ovrPerKT;
+      const last=ROWS[ROWS.length-1], hit=ROWS.find(r=>r.perF>=target), endP2=ROWS[17];
+
+      // 集計（半期・年度・累計）
+      const HROWS=aggregateBy(ROWS,SEMESTERS);
+      const YROWS=aggregateBy(ROWS,FYEARS);
+      const CROWS=cumulative(ROWS);
+
+      // 事業計画KPI
+      const cumRev24 = CROWS[CROWS.length-1].cumRev;
+      const cumOpP24 = CROWS[CROWS.length-1].cumOpP;
+      const yr1Rev = YROWS[0].rev, yr1OpP = YROWS[0].opP; // FY26
+      const yr2Rev = YROWS[1].rev, yr2OpP = YROWS[1].opP; // FY27
+      const breakeven = ROWS.find(r=>r.opP>0);
+      const breakevenCum = CROWS.find(r=>r.cumOpP>0);
+      const last12Margin = (()=>{const sub=ROWS.slice(-12);const r=sub.reduce((a,b)=>a+b.rev,0);const o=sub.reduce((a,b)=>a+b.opP,0);return r>0?o/r*100:0})();
+
+      const TABS=[
+        ["summary","サマリ"],
+        ["scenario","シナリオ比較"],
+        ["params","前提"],
+        ["consult","コンサル"],
+        ["chart","チャート"],
+        ["detail","明細"],
+      ];
+
+      return(
+        <div className="wrap">
+          {/* ── Header ── */}
+          <div style={{marginBottom:14}}>
+            <h1 className="title">SAKUPON 事業計画</h1>
+          </div>
+
+          <hr/>
+
+          {/* ── Tab bar (sticky) ── */}
+          <div className="tab-bar">
+            <div className="tabs">
+              {TABS.map(([k,l])=><button key={k} className={"tab "+(tab===k?"on":"")} onClick={()=>setTab(k)}>{l}</button>)}
+            </div>
+            <div className="plan-sel">
+              {[["A","慎重 A"],["B","積極 B"],["C","本気 C"]].map(([k,l])=>(
+                <button key={k}
+                  className={"plan-btn "+(summaryPlan===k?"on-"+k:"")}
+                  onClick={()=>setSP(k)}>{l}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* ═══ サマリ（年次・四半期・累計） ═══════════════ */}
+          {tab==="summary"&&(
+            <div>
+              {/* ── ナラティブ事業サマリ（M24）省略 → マイルストーン比較が先頭 ── */}
+              <div style={{display:"none"}}>
+                <div style={{display:"flex",gap:0,alignItems:"stretch",overflowX:"auto"}}>
+
+                  {/* ① 課金・利用前提 */}
+                  <div style={{flex:"1 1 0",minWidth:148,paddingRight:16,borderRight:"1.5px solid #e9e9e7"}}>
+                    <div style={{fontSize:10,fontWeight:600,color:"#6366f1",marginBottom:2}}>① 課金・利用前提</div>
+                    <div style={{fontSize:10,color:"#9b9a97",marginBottom:8}}>1社あたり / 月</div>
+                    <div style={{fontSize:12,lineHeight:2}}>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>MRR</span><strong style={{color:"#6366f1"}}>¥{mrr.toLocaleString()}<span style={{fontSize:10,fontWeight:400}}>/月</span></strong></div>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>利用</span><span>{upc}人×{qpu}回<span style={{fontSize:10,color:"#9b9a97"}}>/月</span></span></div>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>LLM原価</span><span style={{color:"#c0392b"}}>¥{Math.round(llmC).toLocaleString()}<span style={{fontSize:10}}>/月</span></span></div>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>LLM対比粗利</span><strong style={{color:"#0f7b55"}}>{Math.round(mrr/llmC)}倍</strong></div>
+                    </div>
+                  </div>
+
+                  <div style={{padding:"0 8px",alignSelf:"center",color:"#c7c6c4",fontSize:18}}>→</div>
+
+                  {/* ② M24コスト */}
+                  <div style={{flex:"1 1 0",minWidth:148,padding:"0 16px",borderRight:"1.5px solid #e9e9e7"}}>
+                    <div style={{fontSize:10,fontWeight:600,color:"#ef4444",marginBottom:8}}>② 変動費/月（2028年04月）</div>
+                    <div style={{fontSize:12,lineHeight:2}}>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>LLM（{last.sc}社）</span><span style={{color:"#c0392b"}}>▲¥{r1(last.llm)}万</span></div>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>インフラ</span><span style={{color:"#c0392b"}}>▲¥{r1(last.infra)}万</span></div>
+                      {last.stCst>0&&<div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>スタッフ</span><span style={{color:"#c0392b"}}>▲¥{r1(last.stCst)}万</span></div>}
+                      {last.clab>0&&<div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>コンサル原価</span><span style={{color:"#c0392b"}}>▲¥{r1(last.clab)}万</span></div>}
+                      <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #e9e9e7",paddingTop:4,marginTop:2,fontWeight:600}}>
+                        <span>合計</span><span style={{color:"#c0392b"}}>▲¥{r1(last.vCost)}万</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{padding:"0 8px",alignSelf:"center",color:"#c7c6c4",fontSize:18}}>→</div>
+
+                  {/* ③ M24売上 */}
+                  <div style={{flex:"1 1 0",minWidth:160,padding:"0 16px",borderRight:"1.5px solid #e9e9e7"}}>
+                    <div style={{fontSize:10,fontWeight:600,color:"#6366f1",marginBottom:8}}>③ 売上/月（2028年04月）</div>
+                    <div style={{fontSize:12,lineHeight:2}}>
+                      <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>SaaS（{last.sc}社）</span><span style={{color:"#6366f1",fontWeight:600}}>¥{r1(last.saas)}万</span></div>
+                      {last.cons>0&&<div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>コンサル保守（{last.cc}件）</span><span style={{color:"#22c55e",fontWeight:600}}>¥{r1(last.cons)}万</span></div>}
+                      {last.initC>0&&<div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>コンサル開発</span><span style={{color:"#ec4899"}}>¥{r1(last.initC)}万</span></div>}
+                      <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #e9e9e7",paddingTop:4,marginTop:2,fontWeight:600}}>
+                        <span>合計</span><span style={{color:"#6366f1"}}>¥{r1(last.rev)}万</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{padding:"0 8px",alignSelf:"center",color:"#c7c6c4",fontSize:18}}>→</div>
+
+                  {/* ④ 利益・月収 */}
+                  <div style={{flex:"1 1 0",minWidth:140,paddingLeft:16}}>
+                    <div style={{fontSize:10,fontWeight:600,color:"#22c55e",marginBottom:8}}>④ 利益 / 月収（2028年04月）</div>
+                    <div style={{fontSize:12}}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                        <span style={{color:"#9b9a97"}}>営業利益</span>
+                        <strong style={{color:last.opP>0?"#0f7b55":"#c0392b"}}>¥{r1(last.opP)}万/月</strong>
+                      </div>
+                      <div style={{fontSize:11,color:"#9b9a97",marginBottom:8}}>÷ {founders}人で按分</div>
+                      <div style={{textAlign:"center",background:last.perF>=target?"#e8f8f1":"#f7f6f3",borderRadius:6,padding:"10px 12px"}}>
+                        <div style={{fontSize:22,fontWeight:700,color:last.perF>=target?"#0f7b55":"#37352f",lineHeight:1.2}}>¥{r1(last.perF)}万</div>
+                        <div style={{fontSize:11,color:"#9b9a97",marginTop:2}}>1人あたり月収</div>
+                        {hit
+                          ?<div style={{fontSize:11,color:"#0f7b55",marginTop:6,fontWeight:500}}>目標¥{target}万 → {hit.m} 達成</div>
+                          :<div style={{fontSize:11,color:"#c0392b",marginTop:6}}>目標¥{target}万 → 24ヶ月超</div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* ── マイルストーン（3プラン比較・クリックで条件編集） ── */}
+              {(()=>{
+                const META=[
+                  {key:"A",name:"慎重プラン",   sub:"2→4社/Q · 堅実成長",      border:"#c7c6c4",hBg:"#f7f6f3",hFg:"#6b6b6b"},
+                  {key:"B",name:"積極的プラン", sub:"4→6社/Q · バランス重視",  border:"#2eaadc",hBg:"#e8f4fb",hFg:"#1e6ea6"},
+                  {key:"C",name:"本気プラン",   sub:"Phase2抑制→Phase3で急加速", border:"#0f9d58",hBg:"#e8f8f1",hFg:"#0f7b55"},
+                ];
+                const ep=expandedPlan;
+                const expMeta=META.find(m=>m.key===ep);
+                return(
+                  <div style={{marginBottom:16}}>
+                    <div className="sh" style={{marginBottom:10}}>マイルストーン比較 — クリックで詳細編集</div>
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:ep?12:0}}>
+                      {META.map(m=>{
+                        const rs=PLAN_ROWS[m.key];
+                        const pp=planParams[m.key];
+                        const isExp=ep===m.key;
+                        const isSel=summaryPlan===m.key;
+                        const TPS=[
+                          {label:"FY26/09",idx:4},
+                          {label:"FY27/04",idx:11},
+                          {label:"FY27/09",idx:16},
+                          {label:"FY28/04",idx:23},
+                          {label:"FY28/09",idx:null},
+                        ];
+                        return(
+                          <div key={m.key}
+                            style={{border:"1.5px solid "+(isExp?m.border:isSel?m.border:"#e9e9e7"),
+                                    borderRadius:8,overflow:"hidden",cursor:"pointer",transition:"border-color .15s",
+                                    boxShadow:isExp?"0 0 0 2px "+m.border+"44":isSel?"0 0 0 1px "+m.border+"33":"none"}}
+                            onClick={()=>{setExpandedPlan(isExp?null:m.key);setSP(m.key);}}>
+                            <div style={{background:(isSel||isExp)?m.hBg:"#fafaf8",padding:"8px 12px",
+                                         borderBottom:"1px solid #e9e9e7",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                              <div>
+                                <div style={{fontSize:12,fontWeight:700,color:(isSel||isExp)?m.hFg:"#37352f"}}>{m.name}</div>
+                                <div style={{fontSize:10,color:"#9b9a97"}}>成長 {pp.p2pace}→{pp.p3pace}社/Q</div>
+                              </div>
+                              <span style={{fontSize:9,color:m.hFg}}>{isExp?"▲":"▼"}</span>
+                            </div>
+                            <div style={{padding:"6px 10px"}}>
+                              <div style={{display:"grid",gridTemplateColumns:"40px 1fr 1fr 1fr 1fr",marginBottom:3}}>
+                                <div/>
+                                <div style={{fontSize:9,color:"#9b9a97",textAlign:"right"}}>MRR</div>
+                                <div style={{fontSize:9,color:"#9b9a97",textAlign:"right"}}>支出</div>
+                                <div style={{fontSize:9,color:"#9b9a97",textAlign:"right"}}>個人収入</div>
+                                <div style={{fontSize:9,color:"#9b9a97",textAlign:"right"}}>人数</div>
+                              </div>
+                              {TPS.map(({label,idx})=>{
+                                const r=idx!=null?rs[idx]:null;
+                                const incCol=r&&r.perF>=target?"#0f7b55":r&&r.perF>0?"#37352f":"#c0392b";
+                                return(
+                                  <div key={label} style={{display:"grid",gridTemplateColumns:"40px 1fr 1fr 1fr 1fr",
+                                                            padding:"3px 0",borderBottom:"1px solid #f5f5f3"}}>
+                                    <div style={{fontSize:9,color:"#9b9a97",fontVariantNumeric:"tabular-nums"}}>{label}</div>
+                                    <div style={{fontSize:10,fontWeight:500,color:"#6366f1",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                                      {r?"¥"+r1(r.saas)+"万":"—"}
+                                    </div>
+                                    <div style={{fontSize:10,color:"#ef4444",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                                      {r?"▲"+r1(r.vCost)+"万":"—"}
+                                    </div>
+                                    <div style={{fontSize:10,fontWeight:600,color:r?incCol:"#9b9a97",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                                      {r?(r.perF>0?"¥"+r1(r.perF)+"万":"赤字"):"—"}
+                                    </div>
+                                    <div style={{fontSize:10,color:"#37352f",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>
+                                      {r?r.headcount+"名":"—"}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* 展開：成長ペース編集パネル */}
+                    {ep&&expMeta&&(()=>{
+                      const pp=planParams[ep];
+                      return(
+                        <div style={{border:"1.5px solid "+expMeta.border,borderRadius:8,padding:"16px 20px",background:"#fff",
+                                      boxShadow:"0 2px 12px rgba(0,0,0,.06)"}}>
+                          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+                            <div>
+                              <span style={{fontSize:13,fontWeight:700,color:expMeta.hFg}}>{expMeta.name}</span>
+                              <span style={{fontSize:11,color:"#9b9a97",marginLeft:10}}>成長ペースを変更すると上のカードに即反映されます</span>
+                            </div>
+                            <button onClick={e=>{e.stopPropagation();resetPlan(ep);}}
+                              style={{fontSize:11,padding:"3px 10px",border:"1px solid #e9e9e7",borderRadius:3,
+                                       background:"#fff",cursor:"pointer",color:"#9b9a97",fontFamily:"inherit"}}>
+                              リセット
+                            </button>
+                          </div>
+                          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 32px"}}>
+                            {/* 成長ペース（このプラン固有） */}
+                            <div>
+                              <div style={{fontSize:10,fontWeight:600,color:"#9b9a97",letterSpacing:".08em",marginBottom:10,textTransform:"uppercase"}}>成長ペース（このプランの設定）</div>
+                              <SR label="Phase 2 新規/Q（2026年11月〜）" value={pp.p2pace} min={1} max={6} step={1}
+                                  onChange={v=>setPP(ep,"p2pace",v)} fmt={v=>v+"社/Q"}/>
+                              <SR label="Phase 3 新規/Q（2027年11月〜）" value={pp.p3pace} min={1} max={12} step={1}
+                                  onChange={v=>setPP(ep,"p3pace",v)} fmt={v=>v+"社/Q"}/>
+                              <div style={{background:expMeta.hBg,borderRadius:4,padding:"10px 12px",fontSize:11.5,marginTop:8}}>
+                                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                                  <span style={{color:"#9b9a97"}}>Phase 2（4Q）合計</span>
+                                  <strong style={{color:expMeta.hFg}}>{pp.p2pace*4}社</strong>
+                                </div>
+                                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                                  <span style={{color:"#9b9a97"}}>Phase 3（2Q）追加</span>
+                                  <strong style={{color:expMeta.hFg}}>{pp.p3pace*2}社</strong>
+                                </div>
+                                <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #e9e9e7",paddingTop:6,marginTop:2,fontWeight:700}}>
+                                  <span>最終社数</span>
+                                  <span style={{color:expMeta.hFg,fontSize:15}}>{pp.p2pace*4+pp.p3pace*2}社</span>
+                                </div>
+                              </div>
+                            </div>
+                            {/* 共通前提（全プラン同一・前提タブで変更） */}
+                            <div>
+                              <div style={{fontSize:10,fontWeight:600,color:"#9b9a97",letterSpacing:".08em",marginBottom:10,textTransform:"uppercase"}}>共通前提（全プラン同一）</div>
+                              <SR label="ベース月額/社" value={base} min={5000} max={200000} step={5000} onChange={setBase} fmt={v=>"¥"+v.toLocaleString()}/>
+                              <SR label="1回あたりtoken数" value={tokensPerQuery} min={100} max={5000} step={100} onChange={setTPQ} fmt={v=>v.toLocaleString()+"tokens"}/>
+                              <SR label="ベース内token数" value={baseTokens} min={100000} max={5000000} step={100000} onChange={setBT} fmt={v=>(v/1000).toFixed(0)+"K tokens"}/>
+                              <SR label="超過単価" value={ovrPerKT} min={1} max={50} step={1} onChange={setOPKT} fmt={v=>"¥"+v+"/1,000tokens"}/>
+                              <SR label="利用人数/社" value={upc} min={1} max={30} step={1} onChange={setUpc} fmt={v=>v+"人"}/>
+                              <SR label="実行回数/人/月" value={qpu} min={10} max={500} step={10} onChange={setQpu} fmt={v=>v+"回"}/>
+                              <SR label="セマンティックレイヤー工数" value={semH} min={0} max={80} step={5} onChange={setSemH} fmt={v=>v+"h/社 = ¥"+r1(v*STAFF_YEN/10000)+"万"}/>
+                              <SR label="納品作業 請求単価" value={onbRate} min={5000} max={30000} step={1000} onChange={setOnbRate} fmt={v=>"¥"+v.toLocaleString()+"/h"}/>
+                              <div style={{background:"#f7f6f3",borderRadius:4,padding:"8px 10px",fontSize:11,marginTop:4}}>
+                                <IR l="MRR/社" v={"¥"+Math.round(mrr).toLocaleString()} col="c-blue"/>
+                                <IR l="LLM原価/社" v={"¥"+Math.round(llmC).toLocaleString()} col="c-red"/>
+                                <IR l="LLM対比" v={llmC>0?Math.round(mrr/llmC)+"倍":"—"} col="c-green"/>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                    <div style={{fontSize:11,color:"#9b9a97",marginTop:8}}>
+                      コンサル単価・工数は「コンサル」タブの設定を全プランで共有。
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* ── プラン別サマリ（年次・半期・月次） ── */}
+              {(()=>{
+                const vRows=PLAN_ROWS[summaryPlan];
+                const vYRows=aggregateBy(vRows,FYEARS);
+                const vHRows=aggregateBy(vRows,SEMESTERS);
+                const vLast=vRows[vRows.length-1];
+                const vCum=cumulative(vRows);
+                const vCumRev=vCum[vCum.length-1].cumRev;
+                const vCumOpP=vCum[vCum.length-1].cumOpP;
+                const PM={A:{label:"慎重 A",bg:"#f7f6f3",fg:"#6b6b6b"},B:{label:"積極 B",bg:"#e8f4fb",fg:"#1e6ea6"},C:{label:"本気 C",bg:"#e8f8f1",fg:"#0f7b55"}};
+                return(
+                  <div className="card">
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14,flexWrap:"wrap",gap:8}}>
+                      <div className="sh" style={{marginBottom:0}}>年次・月次サマリ（会計年度 FY: 4月〜翌3月）</div>
+                      <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                        <div style={{display:"inline-flex",border:"1px solid #e9e9e7",borderRadius:4,overflow:"hidden"}}>
+                          {["A","B","C"].map((k,i)=>{
+                            const m=PM[k];
+                            return(
+                              <button key={k} onClick={()=>setSP(k)}
+                                style={{padding:"4px 13px",fontSize:11.5,border:"none",
+                                        borderRight:i<2?"1px solid #e9e9e7":"none",
+                                        cursor:"pointer",fontFamily:"inherit",
+                                        background:summaryPlan===k?m.bg:"#fff",
+                                        color:summaryPlan===k?m.fg:"#9b9a97",
+                                        fontWeight:summaryPlan===k?600:400}}>
+                                {m.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="seg">
+                          <button className={"seg-btn"+(summaryGran==="year"?" on":"")} onClick={()=>setSG("year")}>年次</button>
+                          <button className={"seg-btn"+(summaryGran==="half"?" on":"")} onClick={()=>setSG("half")}>半期</button>
+                          <button className={"seg-btn"+(summaryGran==="month"?" on":"")} onClick={()=>setSG("month")}>月次</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {summaryGran==="year"&&(
+                      <div style={{overflowX:"auto"}}>
+                        <table className="tbl">
+                          <thead>
+                            <tr>
+                              <th>会計年度</th><th>期間</th><th>SaaS社数(末)</th><th>コンサル(末)</th><th>従業員(末)</th>
+                              <th>SaaS売上</th><th>コンサル売上</th><th>売上計</th>
+                              <th>変動費</th><th>営業利益</th><th>利益率</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {vYRows.map((y,i)=>{
+                              const cRev=y.cons+y.initC+y.pocRev;
+                              const margin=y.rev>0?(y.opP/y.rev*100):0;
+                              return(<tr key={i}>
+                                <td style={{fontWeight:700}}>{y.short}{y.partial?<span style={{fontSize:10,color:"#9e6c00",marginLeft:6}}>※{y.partial}</span>:null}</td>
+                                <td style={{color:"#9b9a97",fontSize:11}}>{y.label.replace(/^FY\d+（/,"").replace(/）$/,"")}</td>
+                                <td>{y.sc}社</td>
+                                <td>{y.cc}件</td>
+                                <td style={{fontWeight:600}}>{y.headcount}名</td>
+                                <td className="c-blue">{yenMan(y.saas)}</td>
+                                <td className="c-blue">{yenMan(cRev)}</td>
+                                <td style={{fontWeight:700}}>{yenMan(y.rev)}</td>
+                                <td className="c-red">▲{r1(y.vCost)}万</td>
+                                <td style={{fontWeight:700,color:y.opP>0?"#0f7b55":"#c0392b"}}>{yenMan(y.opP)}</td>
+                                <td>{margin.toFixed(0)}%</td>
+                              </tr>);
+                            })}
+                            <tr className="total">
+                              <td>24ヶ月合計</td><td>—</td><td>{vLast.sc}社</td><td>{vLast.cc}件</td><td>{vLast.headcount}名</td>
+                              <td>{yenMan(vYRows.reduce((s,y)=>s+y.saas,0))}</td>
+                              <td>{yenMan(vYRows.reduce((s,y)=>s+y.cons+y.initC+y.pocRev,0))}</td>
+                              <td>{yenMan(vCumRev)}</td>
+                              <td>▲{r1(vYRows.reduce((s,y)=>s+y.vCost,0))}万</td>
+                              <td style={{color:vCumOpP>0?"#0f7b55":"#c0392b"}}>{yenMan(vCumOpP)}</td>
+                              <td>{vCumRev>0?(vCumOpP/vCumRev*100).toFixed(0):0}%</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {summaryGran==="half"&&(
+                      <div style={{overflowX:"auto"}}>
+                        <table className="tbl">
+                          <thead>
+                            <tr>
+                              <th rowSpan={2} style={{textAlign:"left",verticalAlign:"bottom"}}>半期</th>
+                              <th rowSpan={2} style={{textAlign:"left",verticalAlign:"bottom"}}>期間</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>Phase</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>SaaS末</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>従業員(末)</th>
+                              <th colSpan={3} style={{textAlign:"center",color:"#6366f1",borderBottom:"1px solid #c7c6ff",paddingBottom:2}}>← 売上内訳</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>売上計</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>変動費</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>営業利益</th>
+                              <th rowSpan={2} style={{verticalAlign:"bottom"}}>利益率</th>
+                            </tr>
+                            <tr>
+                              <th style={{color:"#6366f1"}}>SaaS MRR</th>
+                              <th style={{color:"#22c55e"}}>コンサル保守</th>
+                              <th style={{color:"#ec4899"}}>コンサル開発</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {vHRows.map((h,i)=>{
+                              const margin=h.rev>0?(h.opP/h.rev*100):0;
+                              return(<tr key={i}>
+                                <td style={{fontWeight:700}}>{h.short}{h.partial?<span style={{fontSize:10,color:"#9e6c00",marginLeft:6}}>※{h.partial}</span>:null}</td>
+                                <td style={{color:"#9b9a97",fontSize:11}}>{h.label.replace(/^FY\d+ H\d（/,"").replace(/）$/,"")}</td>
+                                <td><span style={{fontSize:10,padding:"1px 6px",borderRadius:3,background:h.phase===1?"#f0eaff":h.phase===2?"#e8f4fb":"#e8f8f1",color:h.phase===1?"#5a35d6":h.phase===2?"#1e6ea6":"#0f7b55"}}>P{h.phase}</span></td>
+                                <td>{h.sc}社</td>
+                                <td style={{fontWeight:600}}>{h.headcount}名</td>
+                                <td style={{color:"#6366f1"}}>{h.saas>0?yenMan(h.saas):"—"}</td>
+                                <td style={{color:"#22c55e"}}>{h.cons>0?yenMan(h.cons):"—"}</td>
+                                <td style={{color:"#ec4899"}}>{h.initC>0?yenMan(h.initC):"—"}</td>
+                                <td style={{fontWeight:600}}>{yenMan(h.rev)}</td>
+                                <td className="c-red">▲{r1(h.vCost)}万</td>
+                                <td style={{fontWeight:600,color:h.opP>0?"#0f7b55":h.opP<0?"#c0392b":"#9b9a97"}}>{yenMan(h.opP)}</td>
+                                <td>{h.rev>0?margin.toFixed(0)+"%":"—"}</td>
+                              </tr>);
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {summaryGran==="month"&&(
+                      <div style={{overflowX:"auto"}}>
+                        <table className="tbl" style={{minWidth:760}}>
+                          <thead>
+                            <tr>
+                              <th>月</th><th>Ph</th><th>SaaS社数</th><th>従業員</th>
+                              <th style={{color:"#6366f1"}}>SaaS MRR</th>
+                              <th style={{color:"#22c55e"}}>コンサル保守</th>
+                              <th style={{color:"#ec4899"}}>コンサル開発</th>
+                              <th>売上計</th><th>変動費計</th>
+                              <th>営業利益</th><th>月収/人</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(()=>{
+                              const PC={1:"#a78bfa",2:"#2eaadc",3:"#0f9d58"};
+                              let lph=0;
+                              return vRows.map((r,i)=>{
+                                const phRow=r.ph!==lph?(()=>{lph=r.ph;return(<tr key={"ph"+r.ph} className="ph-row"><td colSpan={11} style={{color:PC[r.ph]}}>{"Phase "+r.ph}</td></tr>);})():null;
+                                return[phRow,(<tr key={i}>
+                                  <td>{r.m}</td>
+                                  <td><span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:r.ph===1?"#f0eaff":r.ph===2?"#e8f4fb":"#e8f8f1",color:r.ph===1?"#5a35d6":r.ph===2?"#1e6ea6":"#0f7b55"}}>P{r.ph}</span></td>
+                                  <td>{r.sc}社</td>
+                                  <td style={{fontWeight:600}}>{r.headcount}名</td>
+                                  <td style={{color:"#6366f1",fontWeight:r.saas>0?600:400}}>{r.saas>0?r1(r.saas):"—"}</td>
+                                  <td style={{color:"#22c55e"}}>{r.cons>0?r1(r.cons):"—"}</td>
+                                  <td style={{color:"#ec4899"}}>{r.initC>0?r1(r.initC):"—"}</td>
+                                  <td style={{fontWeight:600}}>{r.rev>0?r1(r.rev):"—"}</td>
+                                  <td className="c-red">{r.vCost>0?"▲"+r1(r.vCost):"—"}</td>
+                                  <td style={{fontWeight:700,color:r.opP>0?"#0f7b55":r.opP<0?"#c0392b":"#9b9a97"}}>{fmtMon(r.opP)}</td>
+                                  <td style={{fontWeight:600,color:r.perF>=target?"#0f7b55":r.perF>0?"#37352f":"#9b9a97"}}>{"¥"+r1(r.perF)+"万"}</td>
+                                </tr>)];
+                              });
+                            })()}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* 累計推移チャート（売上＋・変動費−・営業利益＝差分） */}
+              <div className="card" style={{marginBottom:10,padding:"12px 16px"}}>
+                <div style={{display:"flex",flexWrap:"wrap",gap:6,alignItems:"center",marginBottom:10}}>
+                  <span style={{fontSize:10,color:"#9b9a97",fontWeight:600,marginRight:6,letterSpacing:".08em",textTransform:"uppercase"}}>表示期間</span>
+                  {[
+                    {l:"全期間", e:24},
+                    {l:"〜FY26末", e:11},
+                    {l:"〜FY27末", e:23},
+                    {l:"Phase 1", e:6},
+                    {l:"Phase 2", e:18},
+                    {l:"Phase 3", e:24},
+                  ].map(p=>{
+                    const on=chartEnd===p.e;
+                    return(
+                      <button key={p.l} onClick={()=>setChartEnd(p.e)}
+                        style={{padding:"3px 9px",fontSize:11,borderRadius:3,cursor:"pointer",fontFamily:"inherit",
+                                border:"1px solid "+(on?"#37352f":"#e9e9e7"),
+                                background:on?"#37352f":"#fff",color:on?"#fff":"#6b6b6b"}}>{p.l}</button>
+                    );
+                  })}
+                  <span style={{fontSize:11,color:"#1e6ea6",marginLeft:"auto",fontVariantNumeric:"tabular-nums",fontWeight:500}}>
+                    {MONTHS[0]} 〜 {MONTHS[chartEnd-1]}（{chartEnd}ヶ月）
+                  </span>
+                </div>
+                <SR label="表示終了月" value={chartEnd} min={2} max={24} step={1}
+                    onChange={v=>setChartEnd(v)} fmt={v=>MONTHS[v-1]}/>
+              </div>
+              <CC title={"累計売上 / 累計変動費 / 累計営業利益（"+MONTHS[0]+" 〜 "+MONTHS[chartEnd-1]+" · "+["慎重A","積極B","本気C"][["A","B","C"].indexOf(summaryPlan)]+"）"}
+                  legend={[["#6366f1","累計売上(+)"],["#ef4444","累計変動費(−)"],["#22c55e","累計営業利益"]]}
+                  note="売上 − 変動費 = 営業利益" h={220}>
+                <ComposedChart data={cumulative(PLAN_ROWS[summaryPlan]).slice(0,chartEnd)} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={50}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <ReferenceLine y={0} stroke="#9b9a97" strokeWidth={1}/>
+                  <Area dataKey="cumRev" name="累計売上" stroke="#6366f1" fill="rgba(99,102,241,.15)" strokeWidth={2} dot={false}/>
+                  <Area dataKey="cumVCostNeg" name="累計変動費" stroke="#ef4444" fill="rgba(239,68,68,.12)" strokeWidth={2} dot={false}/>
+                  <Line dataKey="cumOpP" name="累計営業利益" stroke="#22c55e" strokeWidth={2.5} dot={false}/>
+                </ComposedChart>
+              </CC>
+
+            </div>
+          )}
+
+          {/* ═══ シナリオ比較 ════════════════════════════════ */}
+          {tab==="scenario"&&(
+            <div>
+              <div className="notice blue">
+                3シナリオを並列計算。プリセットを適用すると「前提」タブの値が一括で更新されます。
+              </div>
+
+              <div className="sc-tabs">
+                {Object.entries(SCENARIOS).map(([k,s])=>(
+                  <button key={k} className={"sc-btn"+(scenarioMode===k?" on":"")} onClick={()=>applyScenario(k)}>
+                    <div className="sc-btn-name">{s.name}を適用</div>
+                    <div className="sc-btn-desc">{s.desc}</div>
+                  </button>
+                ))}
+              </div>
+
+              {/* 3シナリオ比較カード */}
+              <div className="sc-cmp">
+                {[["pes","悲観","pes"],["std","標準","std"],["opt","楽観","opt"]].map(([k,nm,cls])=>{
+                  const rs=scRows[k];
+                  const cum=cumulative(rs);
+                  const cumR=cum[cum.length-1].cumRev;
+                  const cumO=cum[cum.length-1].cumOpP;
+                  const yrs=aggregateBy(rs,FYEARS);
+                  const lst=rs[rs.length-1];
+                  const be=rs.find(r=>r.opP>0);
+                  return(
+                    <div key={k} className={"sc-card "+cls}>
+                      <div className="sc-card-name">{nm}シナリオ</div>
+                      <div className="sc-row"><span className="sc-row-l">24ヶ月累計売上</span><span className="sc-row-v">{yenMan(cumR)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">24ヶ月累計利益</span><span className="sc-row-v" style={{color:cumO>0?"#0f7b55":"#c0392b"}}>{yenMan(cumO)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">FY26 年商</span><span className="sc-row-v">{yenMan(yrs[0].rev)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">FY27 年商</span><span className="sc-row-v">{yenMan(yrs[1].rev)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">最終月の月商</span><span className="sc-row-v">{yenMan(lst.rev)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">最終月の営業利益</span><span className="sc-row-v" style={{color:lst.opP>0?"#0f7b55":"#c0392b"}}>{yenMan(lst.opP)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">最終月の月収/人</span><span className="sc-row-v">{yenMan(lst.perF)}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">単月黒字化</span><span className="sc-row-v">{be?be.m:"未達"}</span></div>
+                      <div className="sc-row"><span className="sc-row-l">最終月のSaaS社数</span><span className="sc-row-v">{lst.sc}社</span></div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 営業利益推移 重ね描き */}
+              <CC title="シナリオ別 月次営業利益推移" h={220}
+                  legend={[["#c0392b","悲観"],["#1e6ea6","標準"],["#0f7b55","楽観"]]}>
+                <ComposedChart data={ROWS.map((_,i)=>({m:ROWS[i].m,pes:scRows.pes[i].opP,std:scRows.std[i].opP,opt:scRows.opt[i].opP}))} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <ReferenceLine y={0} stroke="#e9e9e7"/>
+                  <Line dataKey="pes" name="悲観" stroke="#c0392b" strokeWidth={1.5} dot={false} strokeDasharray="3 3"/>
+                  <Line dataKey="std" name="標準" stroke="#1e6ea6" strokeWidth={2} dot={false}/>
+                  <Line dataKey="opt" name="楽観" stroke="#0f7b55" strokeWidth={1.5} dot={false} strokeDasharray="3 3"/>
+                </ComposedChart>
+              </CC>
+
+              {/* シナリオ別前提値 */}
+              <div className="card">
+                <div className="sh">シナリオ前提値の比較</div>
+                <table className="tbl">
+                  <thead><tr><th>パラメータ</th><th>悲観</th><th>標準</th><th>楽観</th></tr></thead>
+                  <tbody>
+                    {[
+                      ["ベース月額","base",v=>"¥"+v.toLocaleString()],
+                      ["1回あたりtoken数","tokensPerQuery",v=>v.toLocaleString()+"tokens"],
+                      ["ベース内token数","baseTokens",v=>(v/1000).toFixed(0)+"K tokens"],
+                      ["超過単価","ovrPerKT",v=>"¥"+v+"/1,000tokens"],
+                      ["利用人数/社","upc",v=>v+"人"],
+                      ["実行回数/人/月","qpu",v=>v+"回"],
+                      ["P2新規/Q","p2pace",v=>v+"社"],
+                      ["P3新規/Q","p3pace",v=>v+"社"],
+                    ].map(([l,k,fmt])=>(
+                      <tr key={k}>
+                        <td>{l}</td>
+                        <td>{fmt(SCENARIOS.pes[k])}</td>
+                        <td>{fmt(SCENARIOS.std[k])}</td>
+                        <td>{fmt(SCENARIOS.opt[k])}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ 前提（旧 収益＋コストを統合） ═══════════════ */}
+          {tab==="params"&&(
+            <div>
+              <div className="notice gray">
+                すべての前提値を1画面に集約。結果は上のKPIと「サマリ」タブにリアルタイム反映されます。
+              </div>
+
+              <div className="g2">
+                <div>
+                  {/* [a] 利用規模 */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">1</div>
+                      <div><div className="pp-sec-title">[a] 利用規模（LLM費用の計算基礎）</div><div className="pp-sec-sub">1社あたりの月次token消費量を決定</div></div>
+                    </div>
+                    <div className="card">
+                      <SR label="1回あたりのtoken数" value={tokensPerQuery} min={100} max={5000} step={100} onChange={setTPQ} fmt={v=>v.toLocaleString()+"tokens"}/>
+                      <SR label="利用人数/社" value={upc} min={1} max={30} step={1} onChange={setUpc} fmt={v=>v+"人"}/>
+                      <SR label="実行回数/人/月" value={qpu} min={10} max={500} step={10} onChange={setQpu} fmt={v=>v+"回"}/>
+                      <div style={{marginTop:8}}>
+                        <IR l="合計token/社/月" v={(totalTokens/1000).toFixed(0)+"K tokens"}/>
+                        <IR l="LLM原価/社/月（自動算出）" v={yen(Math.round(llmC))+"/月"} col="c-red"/>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* [b] 料金設計 */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">2</div>
+                      <div><div className="pp-sec-title">[b] 料金設計（MRR = ベース + 超過分）</div><div className="pp-sec-sub">ベース内token数を超えた分を従量課金</div></div>
+                    </div>
+                    <div className="card">
+                      <SR label="ベース月額" value={base} min={5000} max={100000} step={5000} onChange={setBase} fmt={v=>"¥"+v.toLocaleString()}/>
+                      <SR label="ベース内token数" value={baseTokens} min={100000} max={5000000} step={100000} onChange={setBT} fmt={v=>(v/1000).toFixed(0)+"K tokens"}/>
+                      <SR label="超過単価" value={ovrPerKT} min={1} max={50} step={1} onChange={setOPKT} fmt={v=>"¥"+v+"/1,000tokens"}/>
+                      <div style={{background:"#f7f6f3",borderRadius:4,padding:"8px 10px",fontSize:11,marginTop:8}}>
+                        <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>超過token/社/月</span><span>{Math.max(0,(totalTokens-baseTokens)/1000).toFixed(0)}K tokens</span></div>
+                        <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>MRR/社</span><strong style={{color:"#6366f1"}}>¥{Math.round(mrr).toLocaleString()}</strong></div>
+                        <div style={{display:"flex",justifyContent:"space-between"}}><span style={{color:"#9b9a97"}}>LLM対比</span><strong style={{color:"#0f7b55"}}>{llmC>0?Math.round(mrr/llmC)+"倍":"—"}</strong></div>
+                        <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #e9e9e7",paddingTop:4,marginTop:4,fontSize:10}}>
+                          <span style={{color:"#9b9a97"}}>LLM原価回収に必要なベース</span><span style={{color:"#9e6c00"}}>≥ ¥{Math.round(llmC).toLocaleString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3. 成長ペース */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">3</div>
+                      <div><div className="pp-sec-title">成長ペース</div><div className="pp-sec-sub">四半期ごとの新規獲得社数</div></div>
+                    </div>
+                    <div className="card">
+                      <SR label="Phase 2 新規/Q（2026年11月〜）" value={p2pace} min={1} max={4} step={1} onChange={setP2} fmt={v=>v+"社/Q（年"+v*4+"社）"}/>
+                      <SR label="Phase 3 新規/Q（2027年11月〜）" value={p3pace} min={1} max={6} step={1} onChange={setP3} fmt={v=>v+"社/Q"}/>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  {/* 4. インフラコスト */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">4</div>
+                      <div><div className="pp-sec-title">インフラ・LLM</div><div className="pp-sec-sub">社数比例の変動費</div></div>
+                    </div>
+                    <div className="card">
+                      <IR l="LLMコスト/社/月（自動算出）" v={yen(Math.round(llmC))} col="c-gray"/>
+                      <SR label="インフラ費/社/月" value={infraPer} min={0} max={50000} step={1000} onChange={setInfra} fmt={v=>"¥"+v.toLocaleString()}/>
+                    </div>
+                  </div>
+
+                  {/* 5. スタッフ雇用 */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">5</div>
+                      <div><div className="pp-sec-title">スタッフ雇用</div><div className="pp-sec-sub">時給 ¥{STAFF_YEN.toLocaleString()} · 閾値超過時のみ発動</div></div>
+                    </div>
+                    <div className="card">
+                      <SR label="雇用発動閾値" value={stThr} min={1} max={10} step={1} onChange={setStThr} fmt={v=>v+"社を超えたら"}/>
+                      <SR label="納品作業 請求単価" value={onbRate} min={5000} max={30000} step={1000} onChange={setOnbRate} fmt={v=>"¥"+v.toLocaleString()+"/h（原価¥"+STAFF_YEN.toLocaleString()+"）"}/>
+                      <SR label="オンボ工数（新規1社）" value={obH} min={5} max={80} step={5} onChange={setObH} fmt={v=>v+"h → 請求¥"+r1(v*onbRate/10000)+"万"}/>
+                      <SR label="セマンティックレイヤー工数（新規1社）" value={semH} min={0} max={80} step={5} onChange={setSemH} fmt={v=>v+"h → 請求¥"+r1(v*onbRate/10000)+"万"}/>
+                      <SR label="月次保守工数（既存1社）" value={mtH} min={2} max={40} step={2} onChange={setMtH} fmt={v=>v+"h → 請求¥"+r1(v*onbRate/10000)+"万/月"}/>
+                    </div>
+                  </div>
+
+                  {/* 6. 按分・目標 */}
+                  <div className="pp-sec">
+                    <div className="pp-sec-hd">
+                      <div className="pp-sec-num">6</div>
+                      <div><div className="pp-sec-title">按分・目標</div><div className="pp-sec-sub">創業者個人の月収目標</div></div>
+                    </div>
+                    <div className="card">
+                      <SR label="目標月収/人" value={target} min={10} max={150} step={5} onChange={setTg} fmt={v=>"¥"+v+"万"}/>
+                      <SR label="創業者人数" value={founders} min={1} max={8} step={1} onChange={setF} fmt={v=>v+"人"}/>
+                      <div style={{marginTop:8}}>
+                        <IR l="必要営業利益(月)" v={"¥"+(target*founders)+"万/月"}/>
+                        <IR l="目標達成月" v={hit?hit.m:"24ヶ月超"} col={hit?"c-green":"c-red"}/>
+                      </div>
+                      <div style={{marginTop:8}}>
+                        <div className="sh" style={{marginBottom:6}}>マイルストーン</div>
+                        {[10,20,30,50,80,100].map(t=>{
+                          const h=ROWS.find(r=>r.perF>=t);
+                          return(<div key={t} className={"ms "+(t===target?"on":"")} onClick={()=>setTg(t)}>
+                            <span style={{color:t===target?"#1e6ea6":"#37352f"}}>¥{t}万/人/月</span>
+                            <span style={{fontVariantNumeric:"tabular-nums",fontWeight:600,color:h?"#0f7b55":"#c7c6c4"}}>{h?h.m:"24ヶ月超"}</span>
+                          </div>);
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ コンサル ════════════════════════════════════ */}
+          {tab==="consult"&&(
+            <div>
+              <div className="notice blue">
+                コンサルメニューを選択・工数調整するとPLに自動反映。開発メニューは<strong>導入時1回</strong>、保守運用は<strong>毎月</strong>請求。
+              </div>
+
+              <div className="card">
+                <SR label="外部請求単価（全メニュー共通）" value={billingRate} min={10000} max={50000} step={5000} onChange={setBR} fmt={v=>"¥"+v.toLocaleString()+"/h"}/>
+                <div style={{display:"flex",gap:24,fontSize:12,color:"#9b9a97",marginTop:2}}>
+                  <span>内部コスト: ¥{STAFF_YEN.toLocaleString()}/h（固定）</span>
+                  <span>マークアップ: {(billingRate/STAFF_YEN).toFixed(1)}倍</span>
+                  <span>粗利率: {((billingRate-STAFF_YEN)/billingRate*100).toFixed(0)}%</span>
+                </div>
+              </div>
+
+              <div className="g2">
+                <div>
+                  <div style={{fontSize:12,fontWeight:600,padding:"8px 0",borderBottom:"1.5px solid #e9e9e7",marginBottom:2}}>
+                    開発メニュー <span style={{fontSize:10,color:"#9b9a97",fontWeight:400}}>導入時1回 · Phase 3 開始時</span>
+                  </div>
+                  <div style={{border:"1px solid #e9e9e7",borderRadius:6,padding:"0 14px",background:"#fff"}}>
+                    {devMenu.map(item=>(<MenuItem key={item.id} item={item} billingRate={billingRate} onChange={changeDev} onToggle={toggleDev}/>))}
+                  </div>
+                  <div className="cons-total">
+                    <div><div style={{color:"#9b9a97",fontSize:11}}>合計工数</div><div style={{fontWeight:600}}>{devTotalH}h</div></div>
+                    <div style={{textAlign:"center"}}><div style={{color:"#9b9a97",fontSize:11}}>原価</div><div style={{fontWeight:600,color:"#c0392b"}}>{yen(consInitCost*10000)}</div></div>
+                    <div style={{textAlign:"right"}}><div style={{color:"#9b9a97",fontSize:11}}>請求 / 件</div><div className="cons-total-v">{yen(consInitPrice*10000)}</div><div style={{fontSize:11,color:"#0f7b55"}}>粗利 {devGP}%</div></div>
+                  </div>
+                </div>
+                <div>
+                  <div style={{fontSize:12,fontWeight:600,padding:"8px 0",borderBottom:"1.5px solid #e9e9e7",marginBottom:2}}>
+                    保守運用メニュー <span style={{fontSize:10,color:"#9b9a97",fontWeight:400}}>月次リテーナー · Phase 3 以降毎月</span>
+                  </div>
+                  <div style={{border:"1px solid #e9e9e7",borderRadius:6,padding:"0 14px",background:"#fff"}}>
+                    {opsMenu.map(item=>(<MenuItem key={item.id} item={item} billingRate={billingRate} onChange={changeOps} onToggle={toggleOps}/>))}
+                  </div>
+                  <div className="cons-total">
+                    <div><div style={{color:"#9b9a97",fontSize:11}}>合計/月</div><div style={{fontWeight:600}}>{opsTotalH}h/月</div></div>
+                    <div style={{textAlign:"center"}}><div style={{color:"#9b9a97",fontSize:11}}>原価/月</div><div style={{fontWeight:600,color:"#c0392b"}}>{yen(consMrrCost*10000)}</div></div>
+                    <div style={{textAlign:"right"}}><div style={{color:"#9b9a97",fontSize:11}}>請求 / 件 / 月</div><div className="cons-total-v">{yen(consMrrPrice*10000)}</div><div style={{fontSize:11,color:"#0f7b55"}}>粗利 {opsGP}%</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ チャート ════════════════════════════════════ */}
+          {tab==="chart"&&(
+            <div>
+              <CC title="① 売上構成（¥万）" legend={[["#6366f1","SaaS MRR"],["#22c55e","コンサル保守"],["#ec4899","コンサル開発"],["#cbd5e1","PoC"]]} h={200}>
+                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <Bar dataKey="saas"   name="SaaS MRR"      stackId="a" fill="#6366f1"/>
+                  <Bar dataKey="cons"   name="コンサル保守"  stackId="a" fill="#22c55e"/>
+                  <Bar dataKey="initC"  name="コンサル開発"  stackId="a" fill="#ec4899"/>
+                  <Bar dataKey="pocRev" name="PoC"           stackId="a" fill="#cbd5e1"/>
+                </BarChart>
+              </CC>
+              <CC title="② コスト内訳（¥万）" legend={[["#93c5fd","LLM"],["#fcd34d","インフラ"],["#fdba74","スタッフ費"],["#c4b5fd","コンサル原価"]]} h={170}>
+                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <Bar dataKey="llm"   name="LLM"          stackId="b" fill="#93c5fd"/>
+                  <Bar dataKey="infra" name="インフラ"     stackId="b" fill="#fcd34d"/>
+                  <Bar dataKey="stCst" name="スタッフ費"   stackId="b" fill="#fdba74"/>
+                  <Bar dataKey="clab"  name="コンサル原価" stackId="b" fill="#c4b5fd"/>
+                </BarChart>
+              </CC>
+              <CC title="③ 営業利益（月次・¥万）" h={170}>
+                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <ReferenceLine y={0} stroke="#e9e9e7"/>
+                  <Bar dataKey="opP" name="営業利益" fill="#22c55e"/>
+                </BarChart>
+              </CC>
+              <CC title="④ 売上 / 変動費 / 営業利益 — 総覧" legend={[["#6366f1","売上高"],["#ef4444","変動費"],["#22c55e","営業利益"]]} h={210}>
+                <ComposedChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                  <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
+                  <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
+                  <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
+                  <Tooltip content={<Tip/>}/>
+                  <ReferenceLine y={0} stroke="#e9e9e7"/>
+                  <Area dataKey="rev"   name="売上高"   stroke="#6366f1" fill="rgba(99,102,241,.07)" strokeWidth={2} dot={false}/>
+                  <Line dataKey="vCost" name="変動費"   stroke="#ef4444" strokeWidth={1.5} dot={false} strokeDasharray="4 2"/>
+                  <Line dataKey="opP"   name="営業利益" stroke="#22c55e" strokeWidth={2} dot={false}/>
+                </ComposedChart>
+              </CC>
+            </div>
+          )}
+
+          {/* ═══ 明細（月次/四半期切替） ═════════════════════ */}
+          {tab==="detail"&&(
+            <div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+                <div style={{fontSize:12,color:"#9b9a97"}}>
+                  {upc}人/社 × {qpu}回/人 × {tokensPerQuery.toLocaleString()}tokens = {(totalTokens/1000).toFixed(0)}K tokens/社 · MRR {yen(mrr)}/社 · 単位: ¥万
+                </div>
+                <div className="seg">
+                  <button className={"seg-btn"+(detailView==="month"?" on":"")} onClick={()=>setDV("month")}>月次</button>
+                  <button className={"seg-btn"+(detailView==="half"?" on":"")} onClick={()=>setDV("half")}>半期</button>
+                </div>
+              </div>
+
+              {detailView==="month"&&(
+                <div style={{overflowX:"auto"}}>
+                  <table className="tbl" style={{minWidth:900}}>
+                    <thead>
+                      <tr>
+                        <th colSpan={7} style={{textAlign:"left",color:"#6366f1",paddingBottom:2,background:"#fff"}}>← 収益</th>
+                        <th colSpan={5} style={{textAlign:"left",color:"#ef4444",paddingBottom:2,background:"#fff"}}>← コスト</th>
+                        <th colSpan={2} style={{textAlign:"left",color:"#22c55e",paddingBottom:2,background:"#fff"}}>← 利益</th>
+                      </tr>
+                      <tr>
+                        {["月","SaaS","CS","SaaS MRR","CS保守","CS開発","売上計","LLM","インフラ","スタッフ","CS原価","変動費計","営業利益","1人月収"].map((h,i)=><th key={i}>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(()=>{
+                        const PC={1:"#a78bfa",2:"#2eaadc",3:"#0f9d58"};
+                        const PH_LBL={1:"Phase 1 — PoC（2026年05月〜10月）",2:"Phase 2 — SaaS基盤（2026年11月〜2027年10月）",3:"Phase 3 — 加速＋コンサル（2027年11月〜2028年04月）"};
+                        let lph=0;
+                        return ROWS.map((r,i)=>{
+                          const phRow=r.ph!==lph?(()=>{lph=r.ph;return(<tr key={"ph"+r.ph} className="ph-row"><td colSpan={14} style={{color:PC[r.ph]}}>{PH_LBL[r.ph]}</td></tr>);})():null;
+                          const cs=[
+                            {v:r.m},{v:r.sc},{v:r.cc||"—"},
+                            {v:r.saas?r1(r.saas):"—",s:r.saas?{color:"#6366f1",fontWeight:600}:{color:"#c7c6c4"}},
+                            {v:r.cons?r1(r.cons):"—",s:r.cons?{color:"#22c55e",fontWeight:600}:{color:"#c7c6c4"}},
+                            {v:r.initC?r1(r.initC):"—",s:r.initC?{color:"#ec4899"}:{color:"#c7c6c4"}},
+                            {v:r1(r.rev)||"—",s:{fontWeight:600}},
+                            {v:r.llm>0?"▲"+r1(r.llm):"—",s:{color:"#93c5fd",fontSize:10.5}},
+                            {v:r.infra>0?"▲"+r1(r.infra):"—",s:{color:"#ca8a04"}},
+                            {v:r.stCst>0?"▲"+r1(r.stCst):"—",s:{color:"#fdba74",fontWeight:r.stCst>0?600:400}},
+                            {v:r.clab>0?"▲"+r1(r.clab):"—",s:{color:"#a78bfa",fontWeight:r.clab>0?600:400}},
+                            {v:r.vCost>0?"▲"+r1(r.vCost):"—",s:{color:"#ef4444",fontWeight:600}},
+                            {v:fmtMon(r.opP),s:{fontWeight:700,color:r.opP>0?"#0f7b55":r.opP<0?"#c0392b":"#9b9a97"}},
+                            {v:"¥"+r1(r.perF)+"万",s:{fontWeight:700,color:r.perF>=target?"#0f7b55":r.perF>0?"#37352f":"#9b9a97"}},
+                          ];
+                          return[phRow,(<tr key={i}>{cs.map((c,j)=><td key={j} style={c.s||{}}>{c.v}</td>)}</tr>)];
+                        });
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {detailView==="half"&&(
+                <div style={{overflowX:"auto"}}>
+                  <table className="tbl">
+                    <thead>
+                      <tr>
+                        {["半期","期間","Phase","SaaS末","CS末","SaaS","CS保守","CS開発","売上計","LLM","インフラ","スタッフ","CS原価","変動費計","営業利益","利益率"].map((h,i)=><th key={i}>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {HROWS.map((h,i)=>{
+                        const margin=h.rev>0?(h.opP/h.rev*100):0;
+                        return(<tr key={i}>
+                          <td style={{fontWeight:700}}>{h.short}{h.partial?<span style={{fontSize:10,color:"#9e6c00",marginLeft:6}}>※{h.partial}</span>:null}</td>
+                          <td style={{color:"#9b9a97",fontSize:11}}>{h.label.replace(/^FY\d+ H\d（/,"").replace(/）$/,"")}</td>
+                          <td>P{h.phase}</td>
+                          <td>{h.sc}社</td>
+                          <td>{h.cc||"—"}</td>
+                          <td style={{color:"#6366f1",fontWeight:600}}>{h.saas?r1(h.saas):"—"}</td>
+                          <td style={{color:"#22c55e",fontWeight:600}}>{h.cons?r1(h.cons):"—"}</td>
+                          <td style={{color:"#ec4899"}}>{h.initC?r1(h.initC):"—"}</td>
+                          <td style={{fontWeight:700}}>{r1(h.rev)}</td>
+                          <td style={{color:"#93c5fd"}}>{h.llm>0?"▲"+r1(h.llm):"—"}</td>
+                          <td style={{color:"#ca8a04"}}>{h.infra>0?"▲"+r1(h.infra):"—"}</td>
+                          <td style={{color:"#fdba74"}}>{h.stCst>0?"▲"+r1(h.stCst):"—"}</td>
+                          <td style={{color:"#a78bfa"}}>{h.clab>0?"▲"+r1(h.clab):"—"}</td>
+                          <td style={{color:"#ef4444",fontWeight:600}}>▲{r1(h.vCost)}</td>
+                          <td style={{fontWeight:700,color:h.opP>0?"#0f7b55":h.opP<0?"#c0392b":"#9b9a97"}}>{fmtMon(h.opP)}</td>
+                          <td>{h.rev>0?margin.toFixed(0)+"%":"—"}</td>
+                        </tr>);
+                      })}
+                      <tr className="total">
+                        <td>24ヶ月合計</td><td>—</td><td>—</td><td>{last.sc}社</td><td>{last.cc}件</td>
+                        <td>{r1(HROWS.reduce((s,h)=>s+h.saas,0))}</td>
+                        <td>{r1(HROWS.reduce((s,h)=>s+h.cons,0))}</td>
+                        <td>{r1(HROWS.reduce((s,h)=>s+h.initC,0))}</td>
+                        <td>{r1(cumRev24)}</td>
+                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.llm,0))}</td>
+                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.infra,0))}</td>
+                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.stCst,0))}</td>
+                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.clab,0))}</td>
+                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.vCost,0))}</td>
+                        <td style={{color:cumOpP24>0?"#0f7b55":"#c0392b"}}>{fmtMon(cumOpP24)}</td>
+                        <td>{cumRev24>0?(cumOpP24/cumRev24*100).toFixed(0)+"%":"—"}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <div style={{fontSize:11,color:"#9b9a97",marginTop:8}}>
+                単位: ¥万 · 売上−変動費=営業利益（固定費なし） · CS原価 = 開発（導入時）+ 保守運用（月次）
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    document.getElementById('loading').style.display='none';
+    document.getElementById('root').style.display='block';
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
