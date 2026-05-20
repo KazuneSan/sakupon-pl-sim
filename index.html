@@ -1173,10 +1173,12 @@
           )}
 
           {/* ═══ チャート ════════════════════════════════════ */}
-          {tab==="chart"&&(
+          {tab==="chart"&&(()=>{
+            const cRows=PLAN_ROWS[summaryPlan];
+            return(
             <div>
               <CC title="① 売上構成（¥万）" legend={[["#6366f1","SaaS MRR"],["#22c55e","コンサル保守"],["#ec4899","コンサル開発"],["#cbd5e1","PoC"]]} h={200}>
-                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                <BarChart data={cRows} margin={{top:4,right:8,bottom:28,left:0}}>
                   <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
                   <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
                   <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
@@ -1188,7 +1190,7 @@
                 </BarChart>
               </CC>
               <CC title="② コスト内訳（¥万）" legend={[["#93c5fd","LLM"],["#fcd34d","インフラ"],["#fdba74","スタッフ費"],["#c4b5fd","コンサル原価"]]} h={170}>
-                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                <BarChart data={cRows} margin={{top:4,right:8,bottom:28,left:0}}>
                   <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
                   <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
                   <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
@@ -1200,7 +1202,7 @@
                 </BarChart>
               </CC>
               <CC title="③ 営業利益（月次・¥万）" h={170}>
-                <BarChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                <BarChart data={cRows} margin={{top:4,right:8,bottom:28,left:0}}>
                   <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
                   <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
                   <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
@@ -1210,7 +1212,7 @@
                 </BarChart>
               </CC>
               <CC title="④ 売上 / 変動費 / 営業利益 — 総覧" legend={[["#6366f1","売上高"],["#ef4444","変動費"],["#22c55e","営業利益"]]} h={210}>
-                <ComposedChart data={ROWS} margin={{top:4,right:8,bottom:28,left:0}}>
+                <ComposedChart data={cRows} margin={{top:4,right:8,bottom:28,left:0}}>
                   <CartesianGrid strokeDasharray="2 4" stroke="#f0f0ee"/>
                   <XAxis dataKey="m" tick={{fontSize:9,fill:"#9b9a97"}} angle={-45} textAnchor="end" height={38}/>
                   <YAxis tick={{fontSize:10,fill:"#9b9a97"}} tickFormatter={v=>v+"万"}/>
@@ -1222,10 +1224,18 @@
                 </ComposedChart>
               </CC>
             </div>
-          )}
+            );
+          })()}
 
           {/* ═══ 明細（月次/四半期切替） ═════════════════════ */}
-          {tab==="detail"&&(
+          {tab==="detail"&&(()=>{
+            const dRows=PLAN_ROWS[summaryPlan];
+            const dHROWS=aggregateBy(dRows,SEMESTERS);
+            const dLast=dRows[dRows.length-1];
+            const dCROWS=cumulative(dRows);
+            const dCumRev24=dCROWS[dCROWS.length-1].cumRev;
+            const dCumOpP24=dCROWS[dCROWS.length-1].cumOpP;
+            return(
             <div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
                 <div style={{fontSize:12,color:"#9b9a97"}}>
@@ -1255,7 +1265,7 @@
                         const PC={1:"#a78bfa",2:"#2eaadc",3:"#0f9d58"};
                         const PH_LBL={1:"Phase 1 — PoC（2026年05月〜10月）",2:"Phase 2 — SaaS基盤（2026年11月〜2027年10月）",3:"Phase 3 — 加速＋コンサル（2027年11月〜2028年04月）"};
                         let lph=0;
-                        return ROWS.map((r,i)=>{
+                        return dRows.map((r,i)=>{
                           const phRow=r.ph!==lph?(()=>{lph=r.ph;return(<tr key={"ph"+r.ph} className="ph-row"><td colSpan={14} style={{color:PC[r.ph]}}>{PH_LBL[r.ph]}</td></tr>);})():null;
                           const cs=[
                             {v:r.m},{v:r.sc},{v:r.cc||"—"},
@@ -1288,7 +1298,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      {HROWS.map((h,i)=>{
+                      {dHROWS.map((h,i)=>{
                         const margin=h.rev>0?(h.opP/h.rev*100):0;
                         return(<tr key={i}>
                           <td style={{fontWeight:700}}>{h.short}{h.partial?<span style={{fontSize:10,color:"#9e6c00",marginLeft:6}}>※{h.partial}</span>:null}</td>
@@ -1310,18 +1320,18 @@
                         </tr>);
                       })}
                       <tr className="total">
-                        <td>24ヶ月合計</td><td>—</td><td>—</td><td>{last.sc}社</td><td>{last.cc}件</td>
-                        <td>{r1(HROWS.reduce((s,h)=>s+h.saas,0))}</td>
-                        <td>{r1(HROWS.reduce((s,h)=>s+h.cons,0))}</td>
-                        <td>{r1(HROWS.reduce((s,h)=>s+h.initC,0))}</td>
-                        <td>{r1(cumRev24)}</td>
-                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.llm,0))}</td>
-                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.infra,0))}</td>
-                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.stCst,0))}</td>
-                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.clab,0))}</td>
-                        <td>▲{r1(HROWS.reduce((s,h)=>s+h.vCost,0))}</td>
-                        <td style={{color:cumOpP24>0?"#0f7b55":"#c0392b"}}>{fmtMon(cumOpP24)}</td>
-                        <td>{cumRev24>0?(cumOpP24/cumRev24*100).toFixed(0)+"%":"—"}</td>
+                        <td>24ヶ月合計</td><td>—</td><td>—</td><td>{dLast.sc}社</td><td>{dLast.cc}件</td>
+                        <td>{r1(dHROWS.reduce((s,h)=>s+h.saas,0))}</td>
+                        <td>{r1(dHROWS.reduce((s,h)=>s+h.cons,0))}</td>
+                        <td>{r1(dHROWS.reduce((s,h)=>s+h.initC,0))}</td>
+                        <td>{r1(dCumRev24)}</td>
+                        <td>▲{r1(dHROWS.reduce((s,h)=>s+h.llm,0))}</td>
+                        <td>▲{r1(dHROWS.reduce((s,h)=>s+h.infra,0))}</td>
+                        <td>▲{r1(dHROWS.reduce((s,h)=>s+h.stCst,0))}</td>
+                        <td>▲{r1(dHROWS.reduce((s,h)=>s+h.clab,0))}</td>
+                        <td>▲{r1(dHROWS.reduce((s,h)=>s+h.vCost,0))}</td>
+                        <td style={{color:dCumOpP24>0?"#0f7b55":"#c0392b"}}>{fmtMon(dCumOpP24)}</td>
+                        <td>{dCumRev24>0?(dCumOpP24/dCumRev24*100).toFixed(0)+"%":"—"}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1331,7 +1341,8 @@
                 単位: ¥万 · 売上−変動費=営業利益（固定費なし） · CS原価 = 開発（導入時）+ 保守運用（月次）
               </div>
             </div>
-          )}
+            );
+          })()}
 
         </div>
       );
